@@ -1,0 +1,51 @@
+{#- Shared frame for every project page. A page sets front matter (see any
+    file in src/work/) and fills the blocks: hero, brief, body. -#}
+{% import "macros.njk" as m with context %}
+<article class="wrap project">
+  <header class="proj-head">
+    <p class="context">{{ context }}</p>
+    <h1>{{ title }}</h1>
+    {% if standfirst %}<p class="standfirst">{{ standfirst | safe }}</p>{% endif %}
+    <dl class="titleblock">
+      <div><dt>Context</dt><dd>{{ meta.context | safe }}</dd></div>
+      <div><dt>My role</dt><dd>{{ meta.role | safe }}</dd></div>
+      <div><dt>Team</dt><dd>{{ meta.team | safe }}</dd></div>
+      <div><dt>When</dt><dd>{{ meta.when | safe }}</dd></div>
+      <div class="span-2"><dt>Status</dt><dd>{{ meta.status | safe }}</dd></div>
+    </dl>
+  </header>
+
+  <div class="proj-hero">
+    {% block hero %}{% endblock %}
+  </div>
+
+  <div class="brief">
+    {% block brief %}{% endblock %}
+  </div>
+
+  <div class="proj-body">
+    <nav class="rail" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        {%- for s in toc %}
+        <li><a href="#{{ s.id }}">{{ s.label }}</a></li>
+        {%- endfor %}
+      </ol>
+      <div class="legend">
+        <p>Labels under each figure say what kind of evidence it is:</p>
+        <p><span class="ev physical">Built, measured or photographed</span></p>
+        <p><span class="ev">Design, calculation or simulation</span></p>
+        <p><span class="ev planned">Not done yet</span></p>
+      </div>
+    </nav>
+    <div class="prose">
+      {% block body %}{% endblock %}
+    </div>
+  </div>
+
+  {% set nb = collections.projects | neighbors(page.url) %}
+  <nav class="proj-next" aria-label="More projects">
+    {% if nb.prev %}<a class="prev" href="{{ nb.prev.url }}"><span>Previous project</span><strong>{{ nb.prev.data.shortTitle }}</strong></a>{% endif %}
+    {% if nb.next %}<a class="next" href="{{ nb.next.url }}"><span>Next project</span><strong>{{ nb.next.data.shortTitle }}</strong></a>{% else %}<a class="next" href="/#projects"><span>Back to</span><strong>Projects</strong></a>{% endif %}
+  </nav>
+</article>

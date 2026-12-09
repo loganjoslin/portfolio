@@ -1,0 +1,82 @@
+---
+layout: layouts/article.njk
+permalink: /work/clue-board-reader/
+order: 3
+title: "ENPH 353 — Autonomous Navigation & Machine Learning"
+shortTitle: "Virtual Autonomous Robot Competition"
+description: "ENPH 353: a simulated robot in ROS 2 and Gazebo that drives a course and reads roadside clueboards. I built the character-recognition CNN and the robot controller."
+context: "UBC ENPH 353 final project · Fall 2026"
+tools: "Python · ROS 2 · Gazebo · OpenCV · TensorFlow"
+---
+<figure class="figure figure-wide">
+  <img src="/media/clue/practice-run-cameras.png" alt="Three camera views from a practice run in the simulator: the left side camera, the front driving camera looking down a road, and the right side camera with a clueboard in view, above a status bar showing 20.1 seconds elapsed and one of eight clues sent." sizes="(min-width: 760px) 708px, 100vw">
+  <figcaption>A practice run in the simulator. The front camera drives while the two side cameras watch for clueboards.</figcaption>
+</figure>
+
+<div class="prose article-body">
+  <h2>Goal</h2>
+  <p>Using ROS 2 and Gazebo, we programmed a simulated robot to navigate a course featuring moving obstacles, winding roads, a tunnel, and steep terrain, while reading roadside clueboards for additional competition points.</p>
+  <p>My partner developed the driving network using DAgger imitation learning, while I developed the CNN for character recognition and the overall robot controller. Although only one neural network was required, we implemented two to broaden our machine learning experience.</p>
+
+  <h2>Design Decisions</h2>
+  <h3>Parallel Processing</h3>
+  <p>We designed our controller to run two tasks concurrently: driving using the front camera and recognizing clueboards using the side cameras. This prevented computationally expensive clueboard processing from interrupting driving commands and allowed us to independently develop and test our respective systems.</p>
+  <h3>Character Recognition</h3>
+  <p>Rather than training a CNN to recognize entire words, I developed a pipeline that isolated individual characters, classified them, and reconstructed the original text.</p>
+  <p>The pipeline consisted of colour-based board detection, perspective correction, character segmentation, and classification of standardized 32&nbsp;×&nbsp;32 pixel inputs.</p>
+
+  <figure class="figure figure-wide">
+    <div class="trio">
+      <div class="trio-main">
+        <img src="/media/clue/camera-frame.jpg" alt="Raw camera frame from the simulated robot: a road curving past a blue clueboard that reads VICTIM and PIT CREQ, seen at an angle." sizes="(min-width: 760px) 416px, (min-width: 641px) 58vw, 100vw">
+        <p class="pair-label">Camera feed</p>
+      </div>
+      <div>
+        <img src="/media/clue/pipeline-corrected.png" alt="The same clueboard after perspective correction, now a flat rectangle reading VICTIM and PIT CREQ." sizes="(min-width: 760px) 276px, (min-width: 641px) 38vw, 100vw">
+        <p class="pair-label">Corrected board</p>
+      </div>
+      <div>
+        <img src="/media/clue/pipeline-segmented.png" alt="The corrected board with a green box drawn around each character of VICTIM and PIT CREQ." sizes="(min-width: 760px) 276px, (min-width: 641px) 38vw, 100vw">
+        <p class="pair-label">Segmented characters</p>
+      </div>
+    </div>
+    <figcaption>One clueboard through the pipeline. Each boxed character is classified on its own.</figcaption>
+  </figure>
+
+  <p>To reduce erroneous submissions during competition, the controller required consecutive readings to agree before submitting a clue.</p>
+
+  <h2>Training &amp; Optimization</h2>
+  <p>I generated my own training dataset by sampling characters directly from the competition simulation. Although this required more initial work, it allowed me to train the network on the same fonts and visual conditions it would encounter during competition.</p>
+
+  <figure class="figure">
+    <div class="spec-pair">
+      <table class="specs">
+        <caption>Character CNN</caption>
+        <tbody>
+          <tr><th scope="row">Input</th><td>32 × 32 grayscale character</td></tr>
+          <tr><th scope="row">Augmentation</th><td>Small random rotations and shifts</td></tr>
+          <tr><th scope="row">Convolution 1</th><td>32 filters, max pooling</td></tr>
+          <tr><th scope="row">Convolution 2</th><td>64 filters, max pooling</td></tr>
+          <tr><th scope="row">Dense</th><td>30% dropout, 64 neurons</td></tr>
+          <tr><th scope="row">Output</th><td>36 classes (A–Z, 0–9), softmax</td></tr>
+          <tr><th scope="row">Data</th><td>941 training and 300 validation crops</td></tr>
+          <tr><th scope="row">Learning rate</th><td>0.001 to start</td></tr>
+          <tr><th scope="row">Test accuracy</th><td>222 of 222 held-out crops</td></tr>
+        </tbody>
+      </table>
+      <div class="spec-image">
+        <div class="plate"><img src="/media/clue/character-classes.png" alt="Grid of 36 processed character crops, one for each letter A to Z and digit 0 to 9." sizes="(min-width: 760px) 260px, 60vw"></div>
+        <p class="pair-label">Representative training samples from each of the 36 character classes.</p>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure">
+    <div class="plate"><img src="/media/clue/learning-curves.png" alt="Training and validation loss and accuracy over about 35 epochs. Both accuracies rise above 0.95 within ten epochs; a dashed line marks the saved epoch." sizes="(min-width: 760px) 708px, 100vw"></div>
+    <figcaption>Training and validation loss and accuracy. The dashed line marks the saved model.</figcaption>
+  </figure>
+
+  <h2>Results</h2>
+  <p>On competition day, our robot avoided every obstacle and successfully read seven of the eight clueboards.</p>
+  <p>This project taught me that a machine learning model performing well in isolation does not necessarily translate to a reliable integrated system. Extensive testing under realistic conditions was essential to identifying edge cases and improving the robot's reliability.</p>
+</div>

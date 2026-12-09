@@ -1,0 +1,152 @@
+---
+layout: layouts/base.njk
+permalink: /work/motor-speed-control/
+order: 5
+math: true
+title: "Holding a DC motor at a set speed with a hand-built PI loop"
+shortTitle: "Motor speed control"
+context: "ENPH 259 electronics, UBC Engineering Physics"
+summary: "A breadboard circuit, with no microcontroller, that counts encoder pulses, turns the count into a voltage and drives a DC motor through a PI amplifier. I built and debugged every stage, derived how the controller corrects error, and measured speed tracking from 450 to 3,630 rpm."
+cardText: "Encoder pulses, a counter, an R-2R ladder and an op-amp PI amplifier hold a DC motor's speed. Built, derived, debugged and measured."
+standfirst: "The final project of a second-year electronics course: make a DC motor hold whatever speed a knob asks for, using logic chips and op-amps instead of a microcontroller. The circuit design came from the course. I built every stage, predicted and measured how each one behaves, derived how the PI amplifier removes error, and tracked down five faults on the way."
+meta:
+  context: "Final project, ENPH 259 (second-year electronics lab)"
+  role: "Built, tested and debugged the whole circuit; derived the controller equation; measured the result"
+  team: "Individual build of a circuit specified by the course"
+  when: "October to December 2025"
+  status: "Complete, December 2025"
+toc:
+  - { id: "loop", label: "How the loop works" }
+  - { id: "timing", label: "Turning pulses into a voltage" }
+  - { id: "pi", label: "The PI amplifier" }
+  - { id: "results", label: "Speed tracking" }
+  - { id: "faults", label: "Five faults and how I found them" }
+  - { id: "limits", label: "Limits of the design" }
+card:
+  image: /media/motor/breadboard-card.jpg
+  alt: "The finished speed-control circuit on a single breadboard"
+  fit: cover
+  ev: "built,measured"
+  outcomes:
+    - { text: "Speed proportional to setpoint, 450 to 3,630 rpm", ev: "measured" }
+    - { text: "RC timing measured 2–5% from prediction", ev: "measured" }
+---
+{% extends "layouts/project.njk" %}
+
+{% block hero %}
+{{ m.fig("/media/motor/final-breadboard.jpg", "Top view of the completed breadboard with each node, supply rail and component value labelled by hand", "The finished circuit, mapped node by node before the motor was connected: supply rails, inverter, counter, latch, R-2R ladder, the two op-amps and the transistor driver.", "built", size="wide", sizes="(min-width: 1240px) 1180px, 100vw") }}
+{% endblock %}
+
+{% block brief %}
+<div>
+  <h2>What I did</h2>
+  <ul>
+    <li>Built the full loop on one breadboard: Schmitt-trigger timing chain, 8-bit counter, latch, R-2R ladder, PI amplifier and transistor driver.</li>
+    <li>Predicted each RC timing stage from the measured inverter thresholds, then checked it on the scope.</li>
+    <li>Derived the PI amplifier's output equation and used it to explain, and later diagnose, the loop's behaviour.</li>
+    <li>Measured motor speed against setpoint, and found five faults by isolating one stage at a time.</li>
+  </ul>
+</div>
+<div class="results">
+  <h2>Results</h2>
+  <ul>
+    <li>Speed proportional to setpoint: 1,850 rpm per volt, R² = 0.996 {{ m.ev("measured") }}</li>
+    <li>Counter-reset delay 11.1 µs measured vs 10.8 µs predicted {{ m.ev("measured") }}</li>
+    <li>Reset pulse 0.53 µs measured vs 0.51 µs predicted {{ m.ev("measured") }}</li>
+    <li>Top speed in the loop: 3,750 rpm {{ m.ev("measured") }}</li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block body %}
+<section id="loop" aria-labelledby="loop-h">
+  <h2 id="loop-h">How the loop works</h2>
+  <p>A knob sets a voltage, {% m "V_\\text{set}" %}, between 0 and 2.5 V. A slotted disk on the motor shaft interrupts a light beam ten times per revolution. The circuit counts those pulses for 0.2 s, holds the count in a latch, and converts it to a voltage, {% m "V_\\text{in}" %}, with an R-2R resistor ladder. A PI amplifier compares the two voltages and drives the motor through a transistor until they match.</p>
+  <p>Because {% m "V_\\text{in}" %} is proportional to the count, and the count to speed, holding {% m "V_\\text{in} = V_\\text{set}" %} holds the motor at a speed proportional to the knob.</p>
+  <figure class="diagram">
+    <div class="scroll">{% include "charts/motor-loop.svg" %}</div>
+    <figcaption><span class="cap">The loop. The forward path is in grey, the measurement path in red.</span></figcaption>
+  </figure>
+  {{ m.fig("/media/motor/motor-and-encoder-disk.jpg", "The DC motor on an aluminium bracket with a slotted disk and a small sensor board wired to the breadboard", "The motor, with the photo-interrupter board that reads the slotted disk.", "photo", size="narrow", sizes="(min-width: 760px) 400px, 100vw") }}
+</section>
+
+<section id="timing" aria-labelledby="timing-h">
+  <h2 id="timing-h">Turning pulses into a voltage</h2>
+  <p>Every 0.2 s the circuit has to do two things in the right order: copy the counter's value into the latch, then clear the counter for the next window. If the reset came first, the latch would store zero. Both signals come from one 5 Hz square wave passed through Schmitt-trigger inverters and two RC networks.</p>
+  <p>I first measured the inverters' switching thresholds on a 5 V supply: they switch at 1.87 V on a falling input and 3.10 V on a rising one. That hysteresis is what turns a slow or noisy edge into one clean transition, which matters here because a false edge would latch a count early.</p>
+  <p>The delay stage holds the reset off until a capacitor discharging from 5 V crosses the 1.87 V threshold. For 11 kΩ and 1 nF:</p>
+  {% eq %}\begin{aligned} t &= RC\ln\frac{V_0}{V_\text{th}} \\ &= (11\,\text{k}\Omega)(1\,\text{nF})\ln\frac{5}{1.87} = 10.8\ \mu\text{s} \end{aligned}{% endeq %}
+  <p>A second network with a 47 pF capacitor then makes the reset pulse itself short: 0.51 µs predicted. On the scope I measured 11.1 µs and 0.53 µs, 2% and 5% above the predictions, which is within the tolerance of the resistors and capacitors.</p>
+  <div class="pair">
+    {{ m.fig("/media/motor/timing-chain-schematic.png", "Hand-drawn schematic of the timing chain: Schmitt-trigger inverters with RC networks producing the latch, delay and reset signals", "The timing chain as I drew it, with pin numbers matching the breadboard.", "drawing", sizes="(min-width: 700px) 480px, 100vw") }}
+    {{ m.fig("/media/motor/reset-pulse-scope.png", "Oscilloscope capture showing the latch edge, followed about 11 microseconds later by the delayed edge and a very short reset pulse", "Latch edge, then the delayed edge and the short reset pulse about 11 µs later.", "measured", sizes="(min-width: 700px) 480px, 100vw") }}
+  </div>
+  <p>Each window's count is {% m "f_\\text{pulses}/5" %}. With ten slots per turn and a 0.2 s window, speed in rpm is exactly 30 times the count. An 8-bit latch holds the count and an R-2R ladder, buffered by an op-amp, turns it into {% m "V_\\text{in}" %}. With test clocks from 250 to 1,250 Hz the latched value always equalled the clock frequency divided by 5, and the analog output stepped up evenly. At 1,250 Hz the buffer hit its supply rail, but that is beyond anything the 2.5 V setpoint range asks for.</p>
+  {{ m.fig("/media/motor/latch-dac-schematic.png", "Hand-drawn schematic of eight latch flip-flops feeding an R-2R resistor ladder and an op-amp buffer", "Latch and R-2R ladder.", "drawing", sizes="(min-width: 760px) 420px, 100vw") }}
+</section>
+
+<section id="pi" aria-labelledby="pi-h">
+  <h2 id="pi-h">The PI amplifier</h2>
+  <p>The controller is one op-amp: {% m "V_\\text{set}" %} on the non-inverting input, {% m "V_\\text{in}" %} through {% m "R_6" %} to the inverting input, and {% m "R_7" %} in series with {% m "C" %} as feedback. Writing the voltage drops around the feedback path and the current through {% m "R_6" %} gives</p>
+  {% eq %}\begin{aligned} V_\text{out} = {}& \Big(1 + \frac{R_7}{R_6}\Big)V_\text{set} - \frac{R_7}{R_6}V_\text{in} \\ & + \frac{1}{R_6 C}\int (V_\text{set} - V_\text{in})\,dt \end{aligned}{% endeq %}
+  <p>In terms of the error {% m "E = V_\\text{set} - V_\\text{in}" %}, that is a proportional term and an integral term added to the setpoint:</p>
+  {% eq %}V_\text{out} = V_\text{set} + \frac{R_7}{R_6}E + \frac{1}{R_6 C}\int E\,dt{% endeq %}
+  <p>With {% m "R_6 = 1\\ \\text{M}\\Omega" %}, {% m "R_7 = 680\\ \\text{k}\\Omega" %} and {% m "C = 1\\ \\mu\\text{F}" %}, the proportional gain is 0.68 and the integral gain is 1 per second.</p>
+  <p>The proportional term alone can't finish the job. If the motor is loaded, it slows, {% m "E" %} grows and the drive increases, but only until the extra drive balances the load; some error has to remain to produce it. The integral keeps growing for as long as any error remains, so the drive keeps rising until {% m "E" %} is zero.</p>
+  <p>I tested the amplifier before connecting the motor by feeding it a 0 to 5 V square wave in place of {% m "V_\\text{in}" %}, with {% m "V_\\text{set}" %} at 2.5 V. Each edge of the input gives a step in the output from the proportional term, followed by a straight ramp from the integral of a constant error. Because the error alternates between +2.5 and −2.5 V, the integral returns to where it started each cycle and the output stays level. Moving {% m "V_\\text{set}" %} away from 2.5 V made it drift up or down, as the equation predicts.</p>
+  <div class="pair">
+    {{ m.fig("/media/motor/pi-amplifier-schematic.png", "Hand-drawn schematic of the PI amplifier: op-amp with R6, R7 and C1, the setpoint divider, and a BJT driving the motor", "The PI amplifier, setpoint divider and transistor driver.", "drawing", sizes="(min-width: 700px) 480px, 100vw") }}
+    {{ m.fig("/media/motor/pi-amplifier-test-scope.png", "Oscilloscope capture of the amplifier output: a step at each input edge followed by a linear ramp", "Bench test with a 5 Hz square-wave input (bottom): a step from the proportional term, then a ramp from the integral.", "measured", sizes="(min-width: 700px) 480px, 100vw") }}
+  </div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <h2 id="results-h">Speed tracking</h2>
+  <p>With the loop closed, {% m "V_\\text{in}" %} followed each change of {% m "V_\\text{set}" %} on the scope, and the latched count rose with it. I recorded six setpoints between 0.24 and 1.95 V. Speed rose from 450 to 3,630 rpm, and a straight line through the points fits with R² = 0.996. The fastest the motor ran in the loop was 125 counts per window, 3,750 rpm.</p>
+  {% call m.chart("motor-rpm.svg", "Measured speed at six setpoints. Each point is one latched count, converted at 30 rpm per count.", "measured") %}
+  <details>
+    <summary>Show the measurements as a table</summary>
+    <div class="table-scroll">
+    <table class="numbers">
+      <thead><tr><th class="num">Setpoint (V)</th><th class="num">Count per 0.2 s</th><th class="num">Speed (rpm)</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0.243</td><td class="num">15</td><td class="num">450</td></tr>
+        <tr><td class="num">0.575</td><td class="num">32</td><td class="num">960</td></tr>
+        <tr><td class="num">0.824</td><td class="num">47</td><td class="num">1,410</td></tr>
+        <tr><td class="num">1.169</td><td class="num">69</td><td class="num">2,070</td></tr>
+        <tr><td class="num">1.595</td><td class="num">93</td><td class="num">2,790</td></tr>
+        <tr><td class="num">1.951</td><td class="num">121</td><td class="num">3,630</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </details>
+  {% endcall %}
+  {{ m.fig("/media/motor/setpoint-tracking-scope.png", "Oscilloscope capture with six horizontal cursor lines, each labelled with the count latched at that setpoint voltage", "Setpoint voltages read with scope cursors, each labelled with the count it produced (15 to 121).", "measured", sizes="(min-width: 760px) 600px, 100vw") }}
+</section>
+
+<section id="faults" aria-labelledby="faults-h">
+  <h2 id="faults-h">Five faults and how I found them</h2>
+  <p>Most of the time on this project went into finding faults. My approach was the same each time: test one stage in isolation, compare it with what it should do, and narrow down from there.</p>
+  <dl class="faults">
+    <dt>No delay between the latch and delay signals</dt>
+    <dd>I photographed the board, overlaid it on the schematic and traced each connection. One resistor was misplaced, so the inverter's input wasn't connected to the capacitor.</dd>
+    <dt>Counter values that jumped out of sequence</dt>
+    <dd>The circuit was still simple enough to rule out routing quickly, and the chip pinout checked out. The logic-analyser inputs were the problem: two were swapped, so the wrong bit was being read as the most significant.</dd>
+    <dt>Latch output stuck at zero</dt>
+    <dd>The counter outputs and latch inputs were all switching, and the reset pulse was still 0.5 µs wide. The datasheet showed that the latch's clear input is active-low, and I had grounded it. Tying it to 5 V fixed it.</dd>
+    <dt>Motor turned irregularly, then stopped</dt>
+    <dd>I had mapped every node and tested each chip, so I suspected the motor. Run on its own from 5 V, it still wouldn't turn. A replacement motor worked first time.</dd>
+    <dt>Loop correct but slow</dt>
+    <dd>For the course's final “wire pull” troubleshooting check, my working circuit had been altered. Speed still settled at the setpoint, but lagged behind every quick change. From the equation above, slow correction means a smaller proportional or integral gain. {% m "R_6" %} and {% m "C" %} were right; {% m "R_7" %} had been swapped from 680 kΩ to 22 kΩ, cutting the proportional gain from 0.68 to 0.02.</dd>
+  </dl>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+  <h2 id="limits-h">Limits of the design</h2>
+  <ul>
+    <li><strong>Slow, coarse speed measurement.</strong> Counting pulses over 0.2 s resolves speed in 30 rpm steps and updates five times a second, so the loop can't see a disturbance faster than that. Timing the gap between pulses would update faster, especially at low speed.</li>
+    <li><strong>Settling after a step.</strong> After a setpoint change the integral term needs time to build up, on top of the time the motor needs to accelerate.</li>
+    <li><strong>Range.</strong> The motor topped out at 125 counts, 3,750 rpm, so setpoints above about 2 V ask for more speed than the drive can deliver.</li>
+  </ul>
+</section>
+{% endblock %}

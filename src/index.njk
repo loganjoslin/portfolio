@@ -1,0 +1,76 @@
+---
+layout: layouts/paper.njk
+permalink: /
+isHome: true
+pageTitle: "Logan Joslin | Engineering Portfolio"
+# Selected projects, in order. To edit the home page, edit this list.
+# media: a looping video (with a still poster) or an image, shown at 16:9.
+featured:
+  - context: "UBC Engineering Physics · Summer 2026"
+    title: "Autonomous Robot Competition"
+    url: /work/robot-summer-arm/
+    text: "Our team scored the most points overall and finished second in the final tournament. I designed, built, tuned, and programmed the 4-axis robotic arm, prioritizing precision and repeatability."
+    tools: "SolidWorks · 3D printing · ESP32 · C++ · Motion control"
+    video: /media/video/thumb-arm.mp4
+    poster: /media/video/thumb-arm.webp
+  - context: "UBC Rover · Fall 2026"
+    title: "Axis 3/4 Overhaul"
+    url: /work/rover-forearm-joint/
+    text: "My task this semester was to completely redesign the elbow joint of UBC Rover's 6-axis robotic arm. I landed on an offset design that balanced load, improved assemblability, and made the arm fully collapsible."
+    tools: "SolidWorks · Inertia and stress analysis · FEA · Bearing design · Machining"
+    video: /media/video/thumb-a4.mp4
+    poster: /media/video/thumb-a4.webp
+    # First frame of the clip (the previous arm), in the same folder as the poster.
+    startPoster: thumb-a4-start.webp
+  - context: "UBC ENPH 353 final project · Fall 2026"
+    title: "Virtual Autonomous Robot Competition"
+    url: /work/clue-board-reader/
+    text: "Along with a teammate, designed and implemented a CNN-based character recognition system and a DAgger-based driving system for a simulated robot. Navigated the entire course and read 7 of 8 clueboards on competition day."
+    tools: "Python · ROS 2 · Gazebo · OpenCV · TensorFlow"
+    image: /media/home/enph353-clue-reader.png
+  - context: "Personal project · 2025–26"
+    title: "Mechanical Resistance Profile Generator"
+    url: /work/constant-torque-cam/
+    text: "I designed and prototyped a compact cam-follower mechanism that transforms linear spring force into a custom resistance profile, demonstrating constant output torque as a proof of concept."
+    tools: "Python · SolidWorks · Cam design · 3D printing"
+    video: /media/video/thumb-cam.mp4
+    poster: /media/video/thumb-cam.webp
+    startPoster: thumb-cam-start.webp
+---
+<section class="intro">
+  <h1>{{ site.name }}</h1>
+  <p class="email-line"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <p>I'm a third-year <strong>Engineering Physics student at UBC</strong> with a particular interest in robotics, mechanical design, and applied physics. I've developed CAD models and engineering drawings at PromoChrom Technologies, and currently design mechatronic systems for UBC Rover's robotic arm.</p>
+  <p class="intro-links">
+    {% if site.resume %}<a href="{{ site.resume }}" target="_blank" rel="noopener">Résumé</a>{% endif %}
+    <a href="{{ site.linkedin }}">LinkedIn</a>
+    <a href="{{ site.github }}">GitHub</a>
+  </p>
+</section>
+
+<section id="projects" aria-labelledby="projects-h">
+  <div class="section-heading">
+    <h2 id="projects-h">Projects</h2>
+    <button type="button" class="motion-toggle" hidden>Pause animations</button>
+  </div>
+  {% for p in featured %}
+  <article class="project-row">
+    <a class="project-media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+      {%- if p.video %}
+      <video class="cad" data-thumb muted loop playsinline preload="none" poster="{{ p.poster }}"{% if p.startPoster %} data-start-poster="{{ p.startPoster }}"{% endif %} width="640" height="360">
+        <source src="{{ p.video }}" type="video/mp4">
+      </video>
+      {%- else %}
+      <img src="{{ p.image }}" alt="" sizes="(min-width: 700px) 320px, 100vw">
+      {%- endif %}
+    </a>
+    <div>
+      <p class="project-context">{{ p.context }}</p>
+      <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+      <p>{{ p.text | safe }}</p>
+      <p class="project-tools">{{ p.tools }}</p>
+      <a class="detail-link" href="{{ p.url }}" aria-label="View project: {{ p.title }}">View project</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>

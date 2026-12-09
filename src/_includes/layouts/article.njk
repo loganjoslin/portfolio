@@ -1,0 +1,18 @@
+---
+layout: layouts/paper.njk
+siteClass: site--article
+---
+{#- Project write-up in the home page's style: heading, one lead image or
+    clip, then sections of prose with figures. Front matter supplies
+    context, heading, lead and tools; the page body supplies the rest. -#}
+<article class="article">
+  <header class="article-head">
+    <a class="back-link" href="/#projects">← Projects</a>
+    <p class="project-context">{{ context }}</p>
+    <h1>{{ heading or title }}</h1>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+    {% if tools %}<p class="project-tools">{{ tools }}</p>{% endif %}
+  </header>
+  {{ content | safe }}
+  <p class="article-end"><a href="/#projects">← More projects</a></p>
+</article>

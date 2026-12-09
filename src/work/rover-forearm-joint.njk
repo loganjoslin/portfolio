@@ -1,0 +1,138 @@
+---
+layout: layouts/article.njk
+permalink: /work/rover-forearm-joint/
+order: 2
+title: "UBC Rover — A3/A4 Overhaul"
+shortTitle: "Axis 3/4 Overhaul"
+description: "Redesign of the elbow and forearm joints of UBC Rover's 6-axis arm: an offset joint between two uprights, preloaded angular contact bearings and a direct-coupled drive."
+context: "UBC Rover · Fall 2026"
+lead: "My task this semester was to completely redesign the elbow joint of UBC Rover's 6-axis robotic arm. I landed on an offset design that balanced load, improved assemblability, and made the arm fully collapsible."
+tools: "SolidWorks · Inertia and stress analysis · FEA · Bearing design · Machining"
+---
+<figure class="figure figure-wide">
+  <div class="plate"><video id="clip-story" class="figure-video" data-thumb muted loop playsinline preload="none" poster="/media/video/a4-story-pair.webp" data-start-poster="a4-story-start.webp" width="1280" height="720" aria-label="Animation: the previous full arm, then a closer view of its A4 joint with the motors hidden, which wipes across to my redesign of the joint. Labels then mark L1, the upper arm; A3, the elbow; L2, the forearm tube; and A4, the forearm roll axis.">
+    <source src="/media/video/a4-story.mp4" type="video/mp4">
+  </video></div>
+  <figcaption>The previous arm, its A4 joint with the motors hidden, and my redesign. A3 is the elbow joint and A4 rolls the forearm (L2) relative to the upper arm (L1). <button class="motion-toggle" type="button" data-video="clip-story" hidden>Pause video</button></figcaption>
+</figure>
+
+<div class="prose article-body">
+  <h2>Identifying the Problem</h2>
+  <p>At our most recent competition, A4 rotation was completely inoperable. Insufficient bearing separation and preload allowed the link to deflect under load, causing the internal ring gear to disengage. At certain orientations, the ring gear also imposed undesirable transverse loads on the motor shaft.</p>
+
+  <figure class="figure figure-wide">
+    <div class="plate"><img src="/media/rover/a4-old-section-annotated.png" alt="Section through the previous A4 joint. Callouts mark the two bearings sitting close together on the tube, the module 0.5 internal ring gear at the tube end, and the side panel, which is entirely PLA." sizes="(min-width: 760px) 708px, 100vw"></div>
+    <figcaption>Section through the previous A4 joint.</figcaption>
+  </figure>
+
+  <p>Additionally, interference between L1 and L2 prevented the arm from fully collapsing, making rover transportation and navigation more difficult.</p>
+
+  <figure class="figure">
+    <div class="plate"><img src="/media/rover/a4-old-motor-l1.png" alt="CAD of the previous arm: a motor mounted on the forearm tube sits just above the upper-arm strut, labelled as at risk of hitting L1." sizes="(min-width: 760px) 708px, 100vw"></div>
+    <figcaption>The previous arm design.</figcaption>
+  </figure>
+
+  <h2>Design Approach</h2>
+  <p>My initial priorities were to increase bearing separation, implement a reliable preload mechanism, and eliminate the failure-prone module 0.5 internal ring gear.</p>
+  <p>An early analysis of reflected rotor inertia revealed that the additional gear reduction significantly limited rotational acceleration while providing torque multiplication beyond our requirements. This allowed me to simplify the drivetrain by coupling the motor's gearbox output directly to L2.</p>
+
+  <figure class="figure figure-chart">
+    <div class="plate">
+      {% include "charts/a4-accel.svg" %}
+    </div>
+    <figcaption>Predicted peak A4 acceleration from my reflected-inertia model. With no payload, coupling the gearbox directly nearly doubles acceleration. Under the heavy test load, a steel rod held on the A4 axis, the ring gear's extra reduction gains little.</figcaption>
+  </figure>
+
+  <p>After exploring several configurations, I settled on an offset joint supported between two uprights. This architecture offered several advantages:</p>
+  <ul>
+    <li>Balanced loading between the two L1 struts.</li>
+    <li>Full arm collapsibility.</li>
+    <li>An arm configuration with the center of mass directly above A1, improving rover stability.</li>
+    <li>Increased bearing separation and improved joint rigidity.</li>
+    <li>A removable motor and encoder module for ease of maintenance.</li>
+  </ul>
+
+  <figure class="figure figure-wide">
+    <div class="pair">
+      <div class="pair-item">
+        <div class="plate"><img src="/media/rover/a4-arm-extended.png" alt="Side view of the redesigned arm in an operating pose: the upper arm angled up from its base and the forearm tube held above the elbow between the uprights." sizes="(min-width: 760px) 344px, (min-width: 641px) 46vw, 100vw"></div>
+        <p class="pair-label">Operating</p>
+      </div>
+      <div class="pair-item">
+        <div class="plate"><img src="/media/rover/a4-arm-collapsed.png" alt="Side view of the redesigned arm fully collapsed: the upper arm lies flat and the forearm tube folds down parallel to it." sizes="(min-width: 760px) 344px, (min-width: 641px) 46vw, 100vw"></div>
+        <p class="pair-label">Collapsed</p>
+      </div>
+    </div>
+    <figcaption>The redesigned arm at the same scale, in an operating pose and fully collapsed. End effector and motors hidden.</figcaption>
+  </figure>
+  <p>A pair of back-to-back angular contact bearings, preloaded through a custom flange assembly, improves joint rigidity and isolates the drivetrain from bending loads.</p>
+
+  <figure class="figure figure-wide">
+    <div class="plate"><video id="clip-a4" class="figure-video" data-thumb muted loop playsinline preload="none" poster="/media/video/a4-exploded-annotated.webp" width="1920" height="1080" aria-label="Animation: the redesigned joint lifts off the upper arm and comes apart. Labels mark the rotating A4 tube, the coupler and flange, the offset uprights, and the removable drive module.">
+      <source src="/media/video/a4-exploded-annotated.mp4" type="video/mp4">
+    </video></div>
+    <figcaption>Exploded view of the redesigned A4 assembly. <button class="motion-toggle" type="button" data-video="clip-a4" hidden>Pause video</button></figcaption>
+  </figure>
+
+  <figure class="figure figure-wide">
+    <div class="plate"><img src="/media/rover/a4-section-annotated.png" alt="Section through the redesigned joint. Callouts mark the two angular contact bearings, now far apart at either end of the tube's support, the custom preload flange assembly at the tube end, and the gearbox output coupled directly to L2." sizes="(min-width: 760px) 708px, 100vw"></div>
+    <figcaption>Section through the redesigned joint.</figcaption>
+  </figure>
+
+  <h2>Design Validation</h2>
+  <p>Given the extent of the redesign, I performed structural analyses on the tube, uprights, and bearing preload assembly under worst-case loading conditions. This allowed me to reduce the tube wall thickness while maintaining structural integrity.</p>
+  <p>I also evaluated joint torque requirements against motor and gearbox ratings to verify that the revised mass distribution remained within acceptable operating limits.</p>
+
+  <figure class="figure figure-wide">
+    <div class="plate"><img src="/media/rover/tube-load-cases.png" alt="My hand-drawn free-body diagrams of the worst-case bending and worst-case torsion poses, each beside the CAD pose it came from." sizes="(min-width: 760px) 708px, 100vw"></div>
+    <figcaption>Worst-case bending and torsion, with the arm poses they came from.</figcaption>
+  </figure>
+
+  <figure class="figure">
+    <div class="spec-two">
+      <table class="specs">
+        <caption>Tube, 63.5 mm OD × 60 mm ID</caption>
+        <tbody>
+          <tr><th scope="row">End effector + load</th><td>3 kg + 5 kg</td></tr>
+          <tr><th scope="row">Bending stress</th><td>10.7 MPa</td></tr>
+          <tr><th scope="row">Torsional shear</th><td>1.75 MPa</td></tr>
+          <tr><th scope="row">Von Mises stress</th><td>11.1 MPa</td></tr>
+          <tr><th scope="row">Aluminum yield</th><td>275 MPa</td></tr>
+          <tr><th scope="row">Factor of safety</th><td>24.8</td></tr>
+        </tbody>
+      </table>
+      <table class="specs">
+        <caption>Welded flange, 1 kN preload</caption>
+        <tbody>
+          <tr><th scope="row">Bearing preload</th><td>1000 N</td></tr>
+          <tr><th scope="row">Normal stress</th><td>2.95 MPa</td></tr>
+          <tr><th scope="row">Torsional shear</th><td>1.75 MPa</td></tr>
+          <tr><th scope="row">Von Mises stress</th><td>4.23 MPa</td></tr>
+          <tr><th scope="row">Weld seam yield</th><td>76 MPa</td></tr>
+          <tr><th scope="row">Factor of safety</th><td>18.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Selected results from my stress spreadsheet, for the worst-case poses.</figcaption>
+  </figure>
+
+  <figure class="figure">
+    <img src="/media/rover/a4-flange-fea.jpg" alt="SolidWorks Simulation stress plot of the bearing preload flange under 1000 N, with a peak von Mises stress of 20.2 MPa against a 275 MPa yield strength." sizes="(min-width: 760px) 708px, 100vw">
+    <figcaption>FEA of the bearing preload flange under 1 kN: peak von Mises stress 20.2 MPa against 275 MPa yield.</figcaption>
+  </figure>
+
+  <h2>Results</h2>
+  <p>The redesign has passed design reviews and is currently in manufacturing. I have completed the most challenging component, the A4 tube assembly, which required extensive lathe machining and butt welding an interface flange to withstand the bearing preload.</p>
+
+  <figure class="figure figure-compact">
+    <div class="plate"><img src="/media/rover/a4-status.png" alt="The redesigned arm with the rest faded. The forearm tube is shaded blue and labelled A4 tube assembly, machined and welded. The cover between the bearing blocks and the two blocks themselves are tinted sand and labelled cover and braces, 3D printed for assembly testing. The two upright plates are hatched and labelled uprights, to be waterjet cut." sizes="(min-width: 760px) 420px, 100vw"></div>
+    <figcaption>Manufacturing progress on the redesign.</figcaption>
+  </figure>
+
+  <figure class="figure figure-compact">
+    <img src="/media/rover/a4-tube-machined.jpg" alt="The machined aluminum A4 tube on a rubber floor mat, with a bearing seated on its shoulder and the clamp flange lying beside it." sizes="(min-width: 760px) 360px, 80vw">
+    <figcaption>The machined A4 tube with a bearing seated on its shoulder, beside the clamp flange.</figcaption>
+  </figure>
+
+  <p>Finalizing such a substantial redesign well ahead of competition has allowed us to pursue further improvements to the remaining arm joints.</p>
+</div>

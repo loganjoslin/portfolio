@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ pageTitle or (title + " | " + site.name) }}</title>
+  <meta name="description" content="{{ description or site.description }}">
+  <meta name="author" content="{{ site.name }}">
+  <meta name="theme-color" content="{{ '#f4f5f2' if site.theme == 'editorial' else '#f4f1ea' }}">
+  {% if site.theme == "editorial" %}
+  <link rel="icon" href="/favicon-l.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  {% else %}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  {% endif %}
+  <link rel="stylesheet" href="/assets/css/paper.css">
+  {% if site.theme %}<link rel="stylesheet" href="/assets/css/theme-{{ site.theme }}.css">{% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ pageTitle or (title + ' | ' + site.name) }}">
+  <meta property="og:description" content="{{ description or site.description }}">
+  {% if site.url %}
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.url }}/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site{% if siteClass %} {{ siteClass }}{% endif %}">
+    {% if not isHome %}
+    <header class="site-header">
+      <a class="site-name" href="/">{{ site.name }}</a>
+      <nav aria-label="Primary">
+        <a href="/#projects">Projects</a>
+        {% if site.resume %}<a href="{{ site.resume }}" target="_blank" rel="noopener">Résumé</a>{% endif %}
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    {% endif %}
+    <main id="main">
+      {{ content | safe }}
+    </main>
+    <footer class="site-footer" id="contact">
+      <h2>Contact</h2>
+      <p><a href="mailto:{{ site.email }}">Email</a> · <a href="{{ site.github }}">GitHub</a> · <a href="{{ site.linkedin }}">LinkedIn</a></p>
+    </footer>
+  </div>
+  <script src="/assets/js/paper.js" defer></script>
+</body>
+</html>

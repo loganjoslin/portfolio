@@ -1,0 +1,66 @@
+{#- Reusable pieces for project pages. Import with:
+    {% import "macros.njk" as m with context %}  -#}
+
+{#- Evidence label(s). kind: "cad" or "cad,calc" -#}
+{% macro ev(kind) -%}
+{%- for k in (kind | string).split(",") %}{% set e = evidence[k | trim] %}{% if e %}<span class="ev {{ e.cls }}">{{ e.label }}</span>{% endif %}{% endfor -%}
+{%- endmacro %}
+
+{#- Image figure. size: "" (text width) or "wide" (full content width) -#}
+{% macro fig(src, alt, cap="", kind="", size="", zoom=true, frame=false, sizes="") -%}
+<figure class="fig {{ size }}{% if frame %} framed{% endif %}">
+  <img src="{{ src }}" alt="{{ alt }}"{% if sizes %} sizes="{{ sizes }}"{% elif size == "wide" %} sizes="(min-width: 1240px) 960px, (min-width: 1100px) calc(100vw - 20rem), 100vw"{% endif %}{% if zoom %} class="zoomable" data-zoom{% endif %}>
+  {%- if cap or kind %}
+  <figcaption><span class="cap">{{ cap | safe }}</span>{% if kind %}<span class="ev-row">{{ ev(kind) }}</span>{% endif %}</figcaption>
+  {%- endif %}
+</figure>
+{%- endmacro %}
+
+{#- Exploded-view / animation player with chapter buttons and a scrubber -#}
+{% macro player(id, src, poster, chapters, cap, duration, kind="cad", label="CAD animation") -%}
+<figure class="player no-js" id="{{ id }}" data-duration="{{ duration }}">
+  <div class="frame">
+    <video preload="none" muted playsinline poster="{{ poster }}" aria-label="{{ label }}">
+      <source src="{{ src }}" type="video/mp4">
+    </video>
+  </div>
+  <div class="controls">
+    <button type="button" class="play">Play</button>
+    <input class="scrub" type="range" min="0" max="1000" step="1" value="1000" aria-label="Scrub through the animation">
+    <ul class="chapters" aria-label="Jump to">
+      {%- for c in chapters %}
+      <li><button type="button" data-t="{{ c.t }}" aria-pressed="false">{{ c.label }}</button></li>
+      {%- endfor %}
+    </ul>
+  </div>
+  <figcaption><span class="cap">{{ cap | safe }}</span><span class="ev-row">{{ ev(kind) }}</span></figcaption>
+</figure>
+{%- endmacro %}
+
+{#- Real footage with native controls (portrait phone clips) -#}
+{% macro clip(src, poster, cap, label, kind="video") -%}
+<figure class="fig">
+  <video controls preload="none" muted playsinline poster="{{ poster }}" aria-label="{{ label }}">
+    <source src="{{ src }}" type="video/mp4">
+    <a href="{{ src }}">Download the video</a>
+  </video>
+  <figcaption><span class="cap">{{ cap | safe }}</span><span class="ev-row">{{ ev(kind) }}</span></figcaption>
+</figure>
+{%- endmacro %}
+
+{#- Decision block: {% call m.decision("Title") %}<dt>Why</dt><dd>…</dd>{% endcall %} -#}
+{% macro decision(title) -%}
+<div class="decision">
+  <h3>{{ title }}</h3>
+  <dl>{{ caller() }}</dl>
+</div>
+{%- endmacro %}
+
+{#- Inline chart from src/_includes/charts/ -#}
+{% macro chart(file, cap, kind="model") -%}
+<figure class="chart" data-chart>
+  <div class="chart-scroll">{% include "charts/" + file %}</div>
+  <figcaption><span class="cap">{{ cap | safe }}</span><span class="ev-row">{{ ev(kind) }}</span></figcaption>
+  {% if caller %}{{ caller() }}{% endif %}
+</figure>
+{%- endmacro %}

@@ -1,0 +1,69 @@
+<svg viewBox="0 0 800 372" role="img" aria-labelledby="ml-t ml-d">
+  <title id="ml-t">The speed-control loop</title>
+  <desc id="ml-d">A setpoint knob gives V_set. The PI amplifier compares it with V_in and drives the motor through a transistor. A slotted disk on the motor interrupts a light beam ten times per turn. An 8-bit counter counts those pulses for 0.2 seconds, a latch holds the count, and an R-2R ladder turns it into the voltage V_in that is fed back to the PI amplifier. A 5 Hz timing chain triggers the latch and then resets the counter.</desc>
+  <defs>
+    <marker id="ml-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="ml-af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow fb" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <!-- forward path -->
+  <rect class="dg-box" x="10" y="40" width="140" height="66"/>
+  <text class="dg-text" x="24" y="67">Setpoint knob</text>
+  <text class="dg-sub" x="24" y="87">0 to 2.5 V</text>
+
+  <rect class="dg-box accent" x="210" y="40" width="170" height="66"/>
+  <text class="dg-text" x="224" y="64">PI amplifier</text>
+  <text class="dg-sub" x="224" y="82">Error E = V_set − V_in</text>
+  <text class="dg-sub" x="224" y="97">Kp = 0.68, Ki = 1 per second</text>
+
+  <rect class="dg-box" x="440" y="40" width="140" height="66"/>
+  <text class="dg-text" x="454" y="67">Transistor driver</text>
+  <text class="dg-sub" x="454" y="87">BJT on ±5 V</text>
+
+  <rect class="dg-box" x="640" y="40" width="150" height="66"/>
+  <text class="dg-text" x="654" y="67">DC motor</text>
+  <text class="dg-sub" x="654" y="87">Disk with 10 slots</text>
+
+  <line class="dg-wire" x1="150" y1="73" x2="208" y2="73" marker-end="url(#ml-a)"/>
+  <text class="dg-lbl" x="158" y="65">V_set</text>
+  <line class="dg-wire" x1="380" y1="73" x2="438" y2="73" marker-end="url(#ml-a)"/>
+  <text class="dg-lbl" x="388" y="65">V_out</text>
+  <line class="dg-wire" x1="580" y1="73" x2="638" y2="73" marker-end="url(#ml-a)"/>
+
+  <!-- measurement and feedback path -->
+  <line class="dg-wire fb" x1="715" y1="106" x2="715" y2="198" marker-end="url(#ml-af)"/>
+  <text class="dg-lbl fb" x="724" y="148">10 pulses</text>
+  <text class="dg-lbl fb" x="724" y="162">per turn</text>
+
+  <rect class="dg-box" x="640" y="200" width="150" height="66"/>
+  <text class="dg-text" x="654" y="227">Photo-interrupter</text>
+  <text class="dg-sub" x="654" y="247">Pulses inverted</text>
+
+  <rect class="dg-box" x="440" y="200" width="140" height="66"/>
+  <text class="dg-text" x="454" y="227">8-bit counter</text>
+  <text class="dg-sub" x="454" y="247">Counts for 0.2 s</text>
+
+  <rect class="dg-box" x="270" y="200" width="110" height="66"/>
+  <text class="dg-text" x="284" y="227">Latch</text>
+  <text class="dg-sub" x="284" y="247">Holds the count</text>
+
+  <rect class="dg-box" x="60" y="200" width="150" height="66"/>
+  <text class="dg-text" x="74" y="227">R-2R ladder</text>
+  <text class="dg-sub" x="74" y="247">Count to voltage</text>
+
+  <line class="dg-wire fb" x1="640" y1="233" x2="582" y2="233" marker-end="url(#ml-af)"/>
+  <line class="dg-wire fb" x1="440" y1="233" x2="382" y2="233" marker-end="url(#ml-af)"/>
+  <text class="dg-lbl fb" x="390" y="225">count</text>
+  <line class="dg-wire fb" x1="270" y1="233" x2="212" y2="233" marker-end="url(#ml-af)"/>
+  <polyline class="dg-wire fb" points="135,200 135,150 295,150 295,108" marker-end="url(#ml-af)"/>
+  <text class="dg-lbl fb" x="145" y="142">V_in, proportional to speed</text>
+
+  <!-- timing -->
+  <rect class="dg-box soft" x="270" y="310" width="310" height="52"/>
+  <text class="dg-text" x="284" y="332">Timing chain</text>
+  <text class="dg-sub" x="284" y="350">5 Hz clock: latch, then reset 11 µs later</text>
+  <line class="dg-wire" x1="325" y1="310" x2="325" y2="268" marker-end="url(#ml-a)"/>
+  <text class="dg-lbl" x="332" y="294">latch</text>
+  <line class="dg-wire" x1="510" y1="310" x2="510" y2="268" marker-end="url(#ml-a)"/>
+  <text class="dg-lbl" x="517" y="294">reset</text>
+</svg>

@@ -1,0 +1,78 @@
+---
+layout: layouts/article.njk
+permalink: /work/robot-summer-arm/
+order: 1
+title: "ENPH 253 — Autonomous Robot Competition"
+shortTitle: "Autonomous Robot Competition"
+description: "ENPH 253 Robot Summer: our team built the highest-scoring robot and placed second. I designed, built and programmed its four-axis arm."
+context: "UBC Engineering Physics · Summer 2026"
+lead: "By prioritizing simplicity, precision, and repeatability, our team built the highest-scoring robot in the competition, ultimately placing second overall."
+tools: "SolidWorks · 3D printing · ESP32 · C++ · Motion control"
+rulesUrl: "https://docs.google.com/document/d/1fP58SIFFMIGuDbh3beonbXo2-FRVXUQjvKEvwTtP7Rk/edit?tab=t.0"
+resultsUrl: "https://www.engphys.ubc.ca/2026/09/04/2026-robot-competition-mars-habitat-robots/"
+---
+<figure class="figure figure-hero">
+  <video id="clip-fetch" class="figure-video" data-thumb muted loop playsinline preload="none" poster="/media/video/rs-arm-fetch.webp" width="720" height="540" aria-label="The robot swings its arm out to a stack of habitat pieces, scans them with lidar, grips one, and lifts it back over the robot. A label in the corner reads Scanning with lidar, then Retrieving.">
+    <source src="/media/video/rs-arm-fetch.mp4" type="video/mp4">
+  </video>
+  <figcaption>Retrieving a habitat piece on the practice course. <button class="motion-toggle" type="button" data-video="clip-fetch" hidden>Pause video</button></figcaption>
+</figure>
+
+<div class="prose article-body">
+  <h2>The Competition</h2>
+  <p>Robot Summer is a second-year Engineering Physics competition in which sixteen teams have six weeks to design, build, and program fully autonomous robots from scratch. Each robot has just two minutes to collect as many points as possible.</p>
+  <p>Building from scratch was no understatement. With motors being the only permitted pre-built assemblies, we designed and fabricated our own motor drivers, transmissions, mechanisms, and control circuitry. Equipped with 3D printers, machining tools, laser cutters, waterjets, and basic electrical and mechanical supplies, we were responsible for the entire fabrication process.</p>
+  <p>The 2026 theme, Mars Madness, offered several ways to score points:</p>
+  <ul>
+    <li>Retrieve and reconstruct a tower and habitat.</li>
+    <li>Locate and retrieve hidden Teletubbies.</li>
+    <li>Identify rocks containing metal.</li>
+    <li>Use infrared detection to reveal a solar panel.</li>
+  </ul>
+  <p>For a full breakdown of the challenges, scoring system, and robot design constraints, see the <a href="{{ rulesUrl }}">competition details</a>.</p>
+
+  <figure class="figure figure-map">
+    <div class="plate"><img src="/media/summer/field-map.png" alt="Map of the competition surface: a start box, a taped path winding past boulders and up an elevated section, a solar panel, a beacon, the tower and colony building areas, and the area holding the habitat building blocks." sizes="(min-width: 760px) 675px, 100vw"></div>
+    <figcaption>Approximate competition surface, from the official competition rules.</figcaption>
+  </figure>
+
+  <h2>Initial Plan</h2>
+  <p>Our strategy was to start simple and specialize. We prioritized rebuilding the habitat, one of the highest-scoring tasks, while leaving room to expand into other objectives if time permitted. By designing a chassis and robotic arm specifically around this task, we became the first team to consistently reconstruct habitat pieces.</p>
+  <p>I was responsible for the mechanical design, wiring, testing, and control software of the entire arm, including its positioning, retrieval, and deposit routines. Once these were refined, I shifted my focus to YOLO-based Teletubby detection and mouse sensor calibration for odometry.</p>
+  <p>I built a dedicated test stand with a replica arm, allowing me to develop and validate software independently while my teammates worked on the robot. This parallel development workflow significantly accelerated iteration and integration.</p>
+
+  <figure class="figure figure-tall">
+    <img src="/media/summer/robot-habitat-lift.jpg" alt="The competition robot on the practice course with its arm raised straight up, holding a black habitat dome piece in its gripper." sizes="(min-width: 760px) 422px, 60vw">
+    <figcaption>Holding a habitat piece during a practice run.</figcaption>
+  </figure>
+
+  <h2>Arm Design Process</h2>
+  <h3>End Effector</h3>
+  <p>The arm needed to reliably grip awkwardly shaped habitat pieces from varying distances. I designed low-friction rack-and-pinion mechanisms for gripping and telescoping. Based on the habitat geometry and friction calculations, I determined that 20&nbsp;kg·cm servos provided sufficient torque and positional accuracy.</p>
+  <h3>Shoulder</h3>
+  <p>The shoulder and swivelling base required greater torque, precise positioning, and more than 180° of rotation. I chose stepper motors and designed custom gear reductions for both joints.</p>
+  <p>I initially tested a worm gear drive for the shoulder but switched to a 25:1 gear train for greater speed and efficiency. While rotor inertia calculations allowed for a higher reduction, the accuracy of our 3D prints, clearance stack-up, and component deflection led me to establish a minimum gear module of 0.8. This ultimately limited the achievable gear ratio within the available space.</p>
+  <h3>Swivelling Base</h3>
+  <p>I designed a bevel gear drive for the swivelling base to make better use of the available chassis space while avoiding components and wiring underneath the robot, where ground clearance was limited.</p>
+
+  <figure class="figure figure-wide">
+    <div class="plate"><video id="clip-exploded" class="figure-video" data-thumb muted loop playsinline preload="none" poster="/media/video/rs-arm-exploded.webp" width="1920" height="1080" aria-label="Animation: the arm lifts off the robot and comes apart. Labels mark the link (linear guidance and drive), the end effector (telescoping extension and gripping), and the base (swivel rotation and shoulder elevation).">
+      <source src="/media/video/rs-arm-exploded.mp4" type="video/mp4">
+    </video></div>
+    <figcaption>Exploded view of the arm. The base handles both swivel rotation and shoulder elevation. <button class="motion-toggle" type="button" data-video="clip-exploded" hidden>Pause video</button></figcaption>
+  </figure>
+
+  <h2>Driving and Control</h2>
+  <p>We opted for a differential drive with two axially aligned rear wheels and a caster positioned as far forward as possible, allowing for stable motion and tight turns. Front-mounted reflectance sensors provided feedback for PID line following, which we tuned and tested extensively on practice tracks.</p>
+  <p>The reflectance sensors also detected specific markings along the path, triggering state-machine transitions between tasks. Navigation around the habitat was continuously refined by my teammates while I developed the arm’s retrieval and placement routines.</p>
+  <p>All firmware was written in C++ on an ESP32. More computationally demanding tasks, such as YOLO-based Teletubby detection, ran on a Raspberry Pi that communicated with the ESP32 over UART. We also incorporated a colour-coded indicator light to communicate the robot’s current task and its success or failure, simplifying debugging during testing.</p>
+
+  <h2>Results</h2>
+  <p>We finished second overall despite scoring the most points throughout the competition, following an upset in the final. Our arm received particular recognition from Dr. Andre Marziali, Director of UBC Engineering Physics, who initially thought it was commercially purchased and encouraged the audience to come take a closer look at our design.</p>
+  <p>Beyond the technical experience, Robot Summer taught me how to coordinate a complex engineering project with a team, manage interdependent tasks, and maintain an efficient development process under tight deadlines. The countless challenges we encountered during rapid prototyping strengthened my engineering intuition, practical problem-solving skills, and ability to make design decisions under pressure.</p>
+
+  <figure class="figure">
+    <a href="{{ resultsUrl }}" tabindex="-1" aria-hidden="true"><img src="/media/summer/team-second-place-official.jpg" alt="" sizes="(min-width: 760px) 708px, 100vw"></a>
+    <figcaption>Our team after placing second. Photo: <a href="{{ resultsUrl }}">UBC Engineering Physics</a>.</figcaption>
+  </figure>
+</div>

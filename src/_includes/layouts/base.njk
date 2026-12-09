@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title and not isHome %}{{ shortTitle or title }} | {{ site.name }}{% else %}{{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ description or summary or site.description }}">
+  <meta name="author" content="{{ site.name }}">
+  <meta name="theme-color" content="#ffffff">
+  {%- if page.url == "/404.html" %}
+  {#- The 404 page is served at any missing address, so its links are resolved from the site root. #}
+  <base href="{{ site.url or '' }}/">
+  {%- endif %}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  {% if math %}<link rel="stylesheet" href="/assets/katex/katex.min.css">{% endif %}
+  <meta property="og:type" content="{{ 'website' if isHome else 'article' }}">
+  <meta property="og:title" content="{{ (shortTitle or title) if (title and not isHome) else site.title }}">
+  <meta property="og:description" content="{{ description or summary or site.description }}">
+  {% if site.url %}
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.url }}/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+</head>
+<body class="{{ bodyClass or '' }}">
+  {% if page.url != "/404.html" %}<a class="skip" href="#main">Skip to content</a>{% endif %}
+  <header class="site-head wrap">
+    <a class="wordmark" href="/">{{ site.name }}</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/about/">About me</a></li>
+        {% if site.resume %}<li><a href="{{ site.resume }}">Résumé (PDF)</a></li>{% endif %}
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    {{ content | safe }}
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>{{ site.name }}. Updated {{ site.updated }}.</p>
+      <ul>
+        <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+        <li><a href="{{ site.linkedin }}">LinkedIn</a></li>
+        <li><a href="{{ site.github }}">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>
